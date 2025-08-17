@@ -1,0 +1,240 @@
+ <!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ramadan & Today — Date Difference</title>
+  <style>
+    :root {
+      --bg: #0f172a; /* slate-900 */
+      --card: #111827; /* gray-900 */
+      --muted: #94a3b8; /* slate-400 */
+      --text: #e5e7eb; /* gray-200 */
+      --accent: #3b82f6; /* blue-500 */
+      --success: #22c55e; /* green-500 */
+      --danger: #ef4444; /* red-500 */
+      --ring: #334155; /* slate-700 */
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 800px at 20% -10%, #1e293b 0, #0b1220 40%, #060b17 100%), var(--bg);
+      color: var(--text);
+      min-height: 100vh; display: grid; place-items: center; padding: 24px;
+    }
+    .container {
+      width: 100%; max-width: 880px; background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border: 1px solid var(--ring); border-radius: 20px; padding: 22px; box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      backdrop-filter: blur(4px);
+    }
+    h1 { font-size: clamp(20px, 3vw, 28px); margin: 0 0 12px; }
+    p.desc { color: var(--muted); margin: 0 0 16px; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 700px) { .grid { grid-template-columns: 1.2fr 1fr 1fr; } }
+    label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+    input, select, button {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--ring);
+      background: #0b1220; color: var(--text);
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(59,130,246,0.15); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    button.primary { background: var(--accent); color: #061225; font-weight: 700; border: none; cursor: pointer; }
+    button.secondary { background: transparent; border: 1px dashed var(--ring); color: var(--muted); cursor: pointer; }
+    .card { border: 1px solid var(--ring); border-radius: 16px; padding: 16px; background: rgba(255,255,255,0.03); }
+    .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .stat { text-align: center; padding: 14px; border-radius: 14px; background: #0b1220; border: 1px solid var(--ring); }
+    .stat h3 { margin: 0; font-size: 28px; font-variant-numeric: tabular-nums; }
+    .stat span { display: block; margin-top: 6px; color: var(--muted); font-size: 12px; }
+    .status { margin-top: 14px; padding: 12px; border-radius: 12px; border: 1px solid var(--ring); background: #0b1220; }
+    .status .ok { color: var(--success); }
+    .status .late { color: var(--danger); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .footer { margin-top: 12px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .badge { border: 1px solid var(--ring); padding: 8px 10px; border-radius: 999px; font-size: 12px; color: var(--muted); }
+    .tips { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Ramadan vs Current Date — Difference (English Date)</h1>
+    <p class="desc">Pick the expected <b>start date of Ramadan</b> (Gregorian) or enter your own. The actual date can vary by moon sighting.</p>
+
+    <div class="grid">
+      <div class="card">
+        <label for="preset">Preset (optional)</label>
+        <select id="preset">
+          <option value="">— Choose your own date —</option>
+          <option value="2025-03-11">Ramadan 1446 (Mar 11, 2025 — global estimate)</option>
+          <option value="2025-03-12">Ramadan 1446 (Mar 12, 2025 — Pakistan/Tentative)</option>
+          <option value="2026-08-02">Ramadan 1447 (feb 8, 2026 — estimate)</option>
+        </select>
+        <div class="tips">If different in your region, set the exact date below.</div>
+      </div>
+
+          <label for="customDate">Your Date</label>
+    <input type="date" id="customDate" />
+  </div>
+</div>
+
+
+      <div class="card">
+        <label for="ramadanDate">Your date (Ramadan begins)</label>
+        <input id="ramadanDate" type="date" />
+        <div class="tips">HTML date input uses Gregorian calendar.</div>
+      </div>
+
+      <div class="card">
+        <label for="tz">Time zone</label>
+        <input id="tz" type="text" value="Asia/Karachi" />
+        <div class="tips">Adjust if needed (e.g., Asia/Dubai, Europe/London).</div>
+      </div>
+    </div>
+
+    <div class="actions" style="margin-top:12px;">
+      <button class="primary" id="start">Calculate / Start</button>
+      <button class="secondary" id="save">Save</button>
+      <button class="secondary" id="clear">Reset</button>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="row">
+        <div class="stat"><h3 id="days">—</h3><span>Days</span></div>
+        <div class="stat"><h3 id="hours">—</h3><span>Hours</span></div>
+        <div class="stat"><h3 id="minutes">—</h3><span>Minutes</span></div>
+        <div class="stat"><h3 id="seconds">—</h3><span>Seconds</span></div>
+      </div>
+      <div class="status" id="status"><span class="muted">Your result will appear here…</span></div>
+      <div class="footer">
+        <span class="badge" id="now"></span>
+        <span class="badge" id="target"></span>
+      </div>
+      <div class="tips">“Days” shows the absolute full days difference. Breakdown shows the exact time difference.</div>
+    </div>
+
+    <p class="tips">Note: Because of moon sighting, the actual start may be ±1 day different. Use the exact date announced in your region.</p>
+  </div>
+
+  <script>
+    // Helper: format with Intl in English
+    function formatInTZ(date, timeZone) {
+      try {
+        return new Intl.DateTimeFormat('en-GB', {
+          timeZone,
+          dateStyle: 'full',
+          timeStyle: 'medium'
+        }).format(date);
+      } catch (e) {
+        return date.toLocaleString('en-GB');
+      }
+    }
+const presetSelect = document.getElementById("preset");
+  const customDate = document.getElementById("customDate");
+    const els = {
+      preset: document.getElementById('preset'),
+      input: document.getElementById('ramadanDate'),
+      tz: document.getElementById('tz'),
+      start: document.getElementById('start'),
+      save: document.getElementById('save'),
+      clear: document.getElementById('clear'),
+      days: document.getElementById('days'),
+      hours: document.getElementById('hours'),
+      minutes: document.getElementById('minutes'),
+      seconds: document.getElementById('seconds'),
+      status: document.getElementById('status'),
+      now: document.getElementById('now'),
+      target: document.getElementById('target'),
+    };
+
+    // Load saved date/timezone if available
+    (function initFromStorage(){
+      const saved = localStorage.getItem('ramadan_start_en');
+      const savedTZ = localStorage.getItem('ramadan_tz_en');
+      if (saved) els.input.value = saved;
+      if (savedTZ) els.tz.value = savedTZ;
+    })();
+
+    // Preset -> input sync
+    els.preset.addEventListener('change', () => {
+      els.input.value = els.preset.value;
+    });
+
+    let timer = null;
+    function clearTimer(){ if (timer) { clearInterval(timer); timer = null; } }
+
+    function startCountdown(){
+      const dateStr = els.input.value;
+      const tz = (els.tz.value || 'Asia/Karachi').trim();
+
+      if (!dateStr) {
+        els.status.innerHTML = '<span class="late">Please choose the start date of Ramadan.</span>';
+        clearTimer();
+        return;
+      }
+
+      // Treat the chosen date as local midnight. For most use-cases this is sufficient.
+      const targetLocal = new Date(dateStr + 'T00:00:00');
+
+      function tick(){
+        const now = new Date();
+        const diffMs = targetLocal.getTime() - now.getTime();
+        const ahead = diffMs >= 0;
+        const abs = Math.abs(diffMs);
+
+        // Compute absolute difference
+        const days = Math.floor(abs / (1000*60*60*24));
+        const hours = Math.floor((abs % (1000*60*60*24)) / (1000*60*60));
+        const minutes = Math.floor((abs % (1000*60*60)) / (1000*60));
+        const seconds = Math.floor((abs % (1000*60)) / 1000);
+
+        els.days.textContent = days;
+        els.hours.textContent = hours.toString().padStart(2,'0');
+        els.minutes.textContent = minutes.toString().padStart(2,'0');
+        els.seconds.textContent = seconds.toString().padStart(2,'0');
+
+        els.now.textContent = 'Now: ' + formatInTZ(now, tz);
+        // Show target date (date only)
+        const targetLabel = new Intl.DateTimeFormat('en-GB', { timeZone: tz, dateStyle: 'full' }).format(targetLocal);
+        els.target.textContent = 'Target (Ramadan begins): ' + targetLabel;
+
+        if (ahead) {
+          els.status.innerHTML = `<span class="ok">Time left until Ramadan: ${days} days, ${hours} hours, ${minutes} minutes, ${seconds} seconds.</span>`;
+        } else if (days === 0 && hours === 0 && minutes === 0 && seconds === 0) {
+          els.status.innerHTML = `<span class="ok">Ramadan begins today.</span>`;
+        } else {
+          els.status.innerHTML = `<span class="late">Time since Ramadan began: ${days} days, ${hours} hours, ${minutes} minutes, ${seconds} seconds.</span>`;
+        }
+      }
+
+      tick();
+      clearTimer();
+      timer = setInterval(tick, 1000);
+    }
+
+    els.start.addEventListener('click', startCountdown);
+
+    els.save.addEventListener('click', () => {
+      if (!els.input.value) { els.status.innerHTML = '<span class="late">Choose a date before saving.</span>'; return; }
+      localStorage.setItem('ramadan_start_en', els.input.value);
+      localStorage.setItem('ramadan_tz_en', (els.tz.value || 'Asia/Karachi').trim());
+      els.status.innerHTML = '<span class="ok">Saved your date & time zone.</span>';
+    });
+
+    els.clear.addEventListener('click', () => {
+      clearTimer();
+      els.input.value = '';
+      els.preset.value = '';
+      els.days.textContent = '—';
+      els.hours.textContent = '—';
+      els.minutes.textContent = '—';
+      els.seconds.textContent = '—';
+      els.now.textContent = '';
+      els.target.textContent = '';
+      els.status.innerHTML = '<span class="muted">Cleared. Pick a new date.</span>';
+    });
+
+    // Auto-start if a saved date exists
+    window.addEventListener('load', () => { if (els.input.value) startCountdown(); });
+  </script>
+</body>
+</html>
